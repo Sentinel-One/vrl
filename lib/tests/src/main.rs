@@ -2,7 +2,7 @@ use chrono_tz::Tz;
 use clap::Parser;
 use glob::glob;
 
-use vrl::compiler::{CompileConfig, TimeZone, VrlRuntime};
+use vrl::compiler::{CompileConfig, EnvNamePattern, TimeZone, VrlRuntime};
 use vrl::test::{get_tests_from_functions, run_tests, test_dir, Test, TestConfig};
 
 #[cfg(not(target_env = "msvc"))]
@@ -83,7 +83,11 @@ fn main() {
         tests,
         &cfg,
         &vrl::stdlib::all(),
-        || (CompileConfig::default(), ()),
+        || {
+            let mut config = CompileConfig::default();
+            config.set_custom(EnvNamePattern::any());
+            (config, ())
+        },
         |_| {},
     );
 }

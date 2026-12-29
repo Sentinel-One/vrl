@@ -124,7 +124,8 @@ macro_rules! test_function {
 #[macro_export]
 macro_rules! __prep_bench_or_test {
     ($func:path, $state:expr, $args:expr, $want:expr) => {{
-        let config = $crate::compiler::CompileConfig::default();
+        let mut config = $crate::compiler::CompileConfig::default();
+        config.set_custom($crate::compiler::EnvNamePattern::any());
         (
             $func.compile(
                 $state,
