@@ -52,6 +52,7 @@ use crate::parser::parse;
 
 pub use self::compile_config::CompileConfig;
 pub use self::deprecation_warning::DeprecationWarning;
+pub use self::env_name_pattern::EnvNamePattern;
 
 #[allow(clippy::module_inception)]
 mod compiler;
@@ -62,6 +63,7 @@ mod compile_config;
 mod context;
 mod datetime;
 mod deprecation_warning;
+mod env_name_pattern;
 mod expression_error;
 mod program;
 mod target;

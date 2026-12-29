@@ -6,7 +6,9 @@ use std::rc::Rc;
 use crate::compiler::runtime::Runtime;
 use crate::compiler::state::{RuntimeState, TypeState};
 use crate::compiler::TimeZone;
-use crate::compiler::{compile_with_state, CompileConfig, Function, Program, Target, VrlRuntime};
+use crate::compiler::{
+    compile_with_state, CompileConfig, EnvNamePattern, Function, Program, Target, VrlRuntime,
+};
 use crate::diagnostic::Formatter;
 use crate::owned_metadata_path;
 use crate::value::Secrets;
@@ -169,6 +171,7 @@ fn resolve(
     // The CLI should be moved out of the "vrl" module, and then it can use the `vector-core::compile_vrl` function which includes this automatically
     config.set_read_only_path(owned_metadata_path!("vector"), true);
     config.disable_unused_expression_check();
+    config.set_custom(EnvNamePattern::any());
 
     let program = match compile_with_state(program, stdlib_functions, state, config) {
         Ok(result) => result.program,

@@ -11,8 +11,8 @@ use crate::compiler::runtime::Runtime;
 use crate::compiler::state::RuntimeState;
 use crate::compiler::TimeZone;
 use crate::compiler::{
-    compile_with_state, CompilationResult, CompileConfig, Function, Program, Target, TypeState,
-    VrlRuntime,
+    compile_with_state, CompilationResult, CompileConfig, EnvNamePattern, Function, Program,
+    Target, TypeState, VrlRuntime,
 };
 use crate::diagnostic::Formatter;
 use crate::owned_metadata_path;
@@ -131,6 +131,7 @@ fn run(opts: &Opts, stdlib_functions: Vec<Box<dyn Function>>) -> Result<(), Erro
         // The CLI should be moved out of the "vrl" module, and then it can use the `vector-core::compile_vrl` function which includes this automatically
         let mut config = CompileConfig::default();
         config.set_read_only_path(owned_metadata_path!("vector"), true);
+        config.set_custom(EnvNamePattern::any());
 
         let state = TypeState::default();
 
@@ -138,15 +139,9 @@ fn run(opts: &Opts, stdlib_functions: Vec<Box<dyn Function>>) -> Result<(), Erro
             program,
             warnings,
             config: _,
-        } = compile_with_state(
-            &source,
-            &crate::stdlib::all(),
-            &state,
-            CompileConfig::default(),
-        )
-        .map_err(|diagnostics| {
-            Error::Parse(Formatter::new(&source, diagnostics).colored().to_string())
-        })?;
+        } = compile_with_state(&source, &crate::stdlib::all(), &state, config).map_err(
+            |diagnostics| Error::Parse(Formatter::new(&source, diagnostics).colored().to_string()),
+        )?;
 
         #[allow(clippy::print_stderr)]
         if opts.print_warnings {

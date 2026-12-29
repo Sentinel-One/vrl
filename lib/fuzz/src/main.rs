@@ -4,8 +4,8 @@ extern crate afl;
 use std::collections::BTreeMap;
 
 use vrl::compiler::state::RuntimeState;
-use vrl::compiler::CompileConfig;
 use vrl::compiler::TargetValue;
+use vrl::compiler::{CompileConfig, EnvNamePattern};
 use vrl::prelude::state::ExternalEnv;
 use vrl::prelude::*;
 use vrl::value;
@@ -32,7 +32,8 @@ fn fuzz(src: &str) {
     let fns = vrl::stdlib::all();
     let external = ExternalEnv::new_with_kind(Kind::any_object(), Kind::any_object());
 
-    let config = CompileConfig::default();
+    let mut config = CompileConfig::default();
+    config.set_custom(".+".parse::<EnvNamePattern>().expect("valid pattern"));
 
     if let Ok(result) = vrl::compiler::compile_with_external(src, &fns, &external, config) {
         let mut target = TargetValue {
